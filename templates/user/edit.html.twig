@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% block title %}Editar Usuario{% endblock %}
+{% block body %}
+<div class="max-w-2xl mx-auto glassmorphism p-8 rounded-3xl shadow-lg border border-white">
+    <h1 class="text-2xl font-bold mb-6">Editar Usuario</h1>
+    <div class="space-y-4">
+        {{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
+            {{ form_widget(form) }}
+            <button class="w-full py-3 bg-indigo-600 font-bold px-4 rounded-xl text-white shadow-lg hover:bg-indigo-700">Actualizar Detalles</button>
+        {{ form_end(form) }}
+    </div>
+    <div class="mt-6 flex justify-between items-center">
+        <a href="{{ path('app_user_index') }}" class="text-indigo-500 font-semibold underline">← Volver a la lista</a>
+        {{ include('user/_delete_form.html.twig') }}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ficha de Pago{% endblock %}
+
+{% block body %}
+<div class="glassmorphism p-8 rounded-3xl shadow-lg border border-white">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <h1 class="text-2xl font-bold">Ficha de Pago</h1>
+        
+        <form method="get" action="{{ path('app_depositor_ficha') }}" class="flex gap-3 w-full md:w-auto bg-white p-2 rounded-xl shadow-sm border border-slate-200">
+            <input type="text" name="q" value="{{ q|default('') }}" placeholder="Nro Control o Cédula..." required class="px-3 py-1.5 rounded-lg border-none bg-slate-50 text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-sm w-full md:w-64">
+            <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl shadow-md font-semibold hover:bg-indigo-700 whitespace-nowrap transition">Buscar</button>
+        </form>
+    </div>
+
+    {% if q %}
+        {% if grouped|length > 0 %}
+            <div class="mb-6 bg-indigo-50 border border-indigo-100 p-4 rounded-xl flex items-center justify-between shadow-sm">
+                <div>
+                    <h2 class="text-indigo-900 font-bold text-lg">Consulta Realizada</h2>
+                    <p class="text-indigo-700 font-medium flex gap-3 mt-1">
+                        <span class="bg-indigo-200 px-2 py-0.5 rounded text-sm text-indigo-900">Control Nro. {{ studentInfo.nroControl|default('-') }}</span>
+                        {% if studentInfo.cedula %}<span class="bg-slate-200 px-2 py-0.5 rounded text-sm text-slate-700">C.I / RIF: {{ studentInfo.cedula }}</span>{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% for ano, dataAno in grouped %}
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold bg-slate-800 text-white px-5 py-3 rounded-t-xl shadow-md border-b-4 border-indigo-500">
+                        Período: {{ ano }}
+                    </h2>
+                    <div class="overflow-x-auto bg-white rounded-b-xl border border-slate-200 shadow-sm">
+                        <table class="w-full text-left border-collapse min-w-max">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 uppercase text-xs font-bold text-center">
+                                    {% for mes in meses %}
+                                        <th class="p-3 border-x border-slate-200">{{ mes }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    {% for mes in meses %}
+                                        <td class="p-2 border-x border-slate-200 align-top bg-slate-50/30" style="min-width: 150px; width: {{ 100 / meses|length }}%;">
+                                            {% set mesUpper = mes|upper %}
+                                            {# Buscamos el mes ignorando mayúsculas y acentos basicos #}
+                                            {% set foundMes = null %}
+                                            {% for key, val in dataAno %}
+                                                {% if key|upper == mesUpper %}
+                                                    {% set foundMes = val %}
+                                                {% endif %}
+                                            {% endfor %}
+
+                                            {% if foundMes %}
+                                                <div class="flex flex-col gap-2">
+                                                    {% set totalMes = 0 %}
+                                                    {% for record in foundMes %}
+                                                        {% set totalMes = totalMes + (record.monto|default(0)) %}
+                                                        <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-sm text-xs relative hover:shadow-md transition">
+                                                            <div class="font-bold text-slate-700 text-xs mb-0.5">Ref: {{ record.referencia|default('N/A') }}</div>
+                                                            <div class="flex justify-between items-center mb-1">
+                                                                <span class="text-slate-500 italic">{{ record.fecha ? record.fecha|date('d-m-Y') : '--' }}</span>
+                                                            </div>
+                                                            <div class="text-emerald-600 font-extrabold text-[13px] bg-emerald-50 py-0.5 px-1.5 rounded w-fit">+ {{ record.monto|default('0')|number_format(2, ',', '.') }} Bs</div>
+                                                            <div class="text-blue-500 text-[10px] mt-1.5 font-medium truncate" title="{{ record.banco ? record.banco.nombreBanco : '' }}">
+                                                                {{ record.banco ? (record.banco.nombreBanco|length > 18 ? record.banco.nombreBanco|slice(0, 18) ~ '...' : record.banco.nombreBanco) : 'Banco N/D' }}
+                                                            </div>
+                                                        </div>
+                                                    {% endfor %}
+                                                    <div class="mt-2 text-center py-2 bg-slate-200/50 text-slate-800 rounded font-bold text-sm uppercase shadow-inner border border-slate-300">
+                                                        Total: <span class="text-emerald-700">{{ totalMes|number_format(2, ',', '.') }}</span>
+                                                    </div>
+                                                </div>
+                                            {% else %}
+                                                <div class="text-center py-6 text-slate-300 italic text-xs">Sin registros</div>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="p-8 text-center text-slate-500 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col items-center">
+                 <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-3">
+                     <span class="text-2xl">📭</span>
+                 </div>
+                <p class="font-medium text-lg">No se encontraron pagos vinculados a: "{{ q }}".</p>
+                <p class="text-sm mt-1">Inténtelo con otro Número de Control o Cédula.</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="py-16 text-center text-slate-400 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col items-center justify-center fade-in">
+            <svg class="w-20 h-20 mb-4 text-indigo-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <p class="text-xl font-bold text-slate-600">Comience su Búsqueda</p>
+            <p class="text-sm font-medium mt-2 max-w-sm text-center">Ingrese el Nro. de Control de Alumno o su Cédula para generar la ficha de forma automática organizando los depósitos por mes escolar.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

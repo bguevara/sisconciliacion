@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Banesco Conciliador{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glassmorphism { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .fade-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+    <link rel="icon" type="image/x-icon" href="{{ asset('img/favicon.ico') }}">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+    <!-- Super slim top gradient bar -->
+    <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 w-full"></div>
+
+    <!-- Modern Minimalist Navbar -->
+    <nav class="glassmorphism sticky top-0 z-50 border-b border-gray-100 shadow-sm py-2">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-14">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#001f3f] shadow-lg shadow-indigo-200 flex items-center justify-center text-white font-extrabold text-lg">
+                        {# Puedes cambiar este bloque de la letra 'V' por la imagen real si la subes, por ejemplo: #}
+                         <img src="{{ asset('img/logo-colegiosanpedro.jpg') }}" alt="Logo" class="w-full h-full object-contain"> 
+                        
+                    </div>
+                    <span class="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#001f3f] to-slate-700">SisConciliar</span>
+                </div>
+                <div class="hidden sm:flex space-x-1">
+                    <a href="{{ path('app_dashboard') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition-all duration-200 {% if app.request.attributes.get('_route') == 'app_dashboard' %}bg-slate-100 text-indigo-600{% endif %}">Dashboard</a>
+                    <a href="{{ path('app_import') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition-all duration-200 {% if app.request.attributes.get('_route') == 'app_import' %}bg-slate-100 text-indigo-600{% endif %}">Importar</a>
+                    <a href="{{ path('app_user_index') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition-all duration-200 {% if app.request.attributes.get('_route') == 'app_user_index' %}bg-slate-100 text-indigo-600{% endif %}">Usuarios</a>
+                    <a href="{{ path('app_depositor_index') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition-all duration-200 {% if app.request.attributes.get('_route') == 'app_depositor_index' %}bg-slate-100 text-indigo-600{% endif %}">Movimientos</a>
+                    <a href="{{ path('app_depositor_ficha') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition-all duration-200 {% if app.request.attributes.get('_route') == 'app_depositor_ficha' %}bg-slate-100 text-indigo-600{% endif %}">Ficha</a>
+                    <a href="{{ path('app_logout') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition-all duration-200">Cerrar Sesión</a>  
+                     
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8 fade-in">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="mb-6 p-4 rounded-xl shadow-md border-l-4 border-emerald-500 bg-emerald-50 text-emerald-800 flex items-center gap-3 fade-in">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <p class="font-medium">{{ message }}</p>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+    </main>
+</body>
+</html>

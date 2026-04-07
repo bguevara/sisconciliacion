@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+{% block title %}Depositantes Manuales{% endblock %}
+{% block body %}
+<div class="glassmorphism p-8 rounded-3xl shadow-lg border border-white">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">Gestión de Depositantes Manuales</h1>
+        <a href="{{ path('app_depositor_new') }}" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl shadow font-semibold hover:bg-indigo-700 whitespace-nowrap transition-all">Registrar Depositante</a>
+    </div>
+
+    <!-- Panel de Filtros -->
+    <form method="get" action="{{ path('app_depositor_index') }}" class="bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap gap-4 items-end fade-in">
+        <div class="flex-1 min-w-[160px]">
+            <label class="text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-1 block">Banco</label>
+            <select name="banco_id" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium text-sm transition-all shadow-sm">
+                <option value="">Todos los bancos...</option>
+                {% for b in bancos %}
+                    <option value="{{ b.id }}" {% if selected_banco == b.id|default('') %}selected{% endif %}>{{ b.nombreBanco }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="flex-[0.8] min-w-[120px]">
+            <label class="text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-1 block">Cédula / RIF</label>
+            <input type="text" name="cedula" value="{{ cedula|default('') }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium text-sm transition-all shadow-sm" placeholder="Ej. 1299..">
+        </div>
+        <div class="flex-[0.8] min-w-[110px]">
+            <label class="text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-1 block">Referencia</label>
+            <input type="text" name="referencia" value="{{ referencia|default('') }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium text-sm transition-all shadow-sm" placeholder="Nro...">
+        </div>
+        <div class="flex-[0.8] min-w-[110px]">
+            <label class="text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-1 block">Nro. Control</label>
+            <input type="text" name="nro_control" value="{{ nro_control|default('') }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium text-sm transition-all shadow-sm" placeholder="Ej. 1210..">
+        </div>
+        <div class="flex-[0.8] min-w-[110px]">
+            <label class="text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-1 block">Período</label>
+            <input type="text" name="periodo" value="{{ periodo|default('') }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium text-sm transition-all shadow-sm" placeholder="Ej. Enero">
+        </div>
+        <div class="w-full md:w-auto flex gap-2">
+            <button type="submit" class="flex-1 md:flex-none px-6 py-2 bg-[#001f3f] text-white rounded-xl shadow-md font-semibold hover:bg-indigo-900 hover:shadow-lg transition-all transform hover:-translate-y-0.5">Buscar</button>
+            <a href="{{ path('app_depositor_index') }}" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 transition-all font-semibold text-center border border-slate-200 hover:text-slate-900" title="Limpiar Filtros">✕</a>
+        </div>
+    </form>
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-semibold">
+                    <th class="p-4 border-b">ID</th>
+                    <th class="p-4 border-b">Cédula / RIF</th>
+                    <th class="p-4 border-b">Referencia</th>
+                    <th class="p-4 border-b">Nro Control</th>
+                    <th class="p-4 border-b">Monto</th>
+                    <th class="p-4 border-b">Banco</th>
+                    <th class="p-4 border-b">Período</th>
+                    <th class="p-4 border-b">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for record in depositor_records %}
+                <tr class="hover:bg-slate-50 transition border-b">
+                    <td class="p-4 text-sm">{{ record.id }}</td>
+                    <td class="p-4 font-medium">{{ record.cedulaRif }}</td>
+                    <td class="p-4 text-sm font-semibold text-slate-600">{{ record.referencia }}</td>
+                    <td class="p-4 text-sm text-slate-500">{{ record.nroControl|default('-') }}</td>
+                    <td class="p-4 text-sm font-bold text-slate-700">{{ record.monto|number_format(2, ',', '.') }}</td>
+                    <td class="p-4 text-sm">{{ record.banco ? record.banco.nombreBanco : '-' }}</td>
+                    <td class="p-4 text-sm text-slate-500 font-medium">{{ record.mesPago }} {{ record.anoPago }}</td>
+                    <td class="p-4 flex gap-2">
+                        <a href="{{ path('app_depositor_edit', {'id': record.id}) }}" class="px-3 py-1 bg-amber-500 text-white rounded shadow text-sm hover:bg-amber-600">Editar</a>
+                        {{ include('depositor_record/_delete_form.html.twig') }}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="p-8 text-center text-slate-500">No hay usuarios...</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

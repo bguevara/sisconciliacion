@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block title %}Usuarios{% endblock %}
+{% block body %}
+<div class="glassmorphism p-8 rounded-3xl shadow-lg border border-white">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Gestión de Usuarios</h1>
+        <a href="{{ path('app_user_new') }}" class="px-5 py-2 bg-indigo-600 text-white rounded-xl shadow font-semibold hover:bg-indigo-700">Crear Usuario</a>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-semibold">
+                    <th class="p-4 border-b">ID</th>
+                    <th class="p-4 border-b">Email</th>
+                    <th class="p-4 border-b">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr class="hover:bg-slate-50 transition border-b">
+                    <td class="p-4 text-sm">{{ user.id }}</td>
+                    <td class="p-4 font-medium">{{ user.email }}</td>
+                    <td class="p-4 flex gap-2">
+                        <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="px-3 py-1 bg-amber-500 text-white rounded shadow text-sm hover:bg-amber-600">Editar</a>
+                        {{ include('user/_delete_form.html.twig') }}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="p-8 text-center text-slate-500">No hay usuarios...</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
